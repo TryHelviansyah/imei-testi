@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IMEI Unlock Testimonials - Trusted Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="setup-view" class="hidden">
+      <div class="glass-panel auth-card">
+        <h1><i class="ph ph-database"></i> Setup App</h1>
+        <p>Enter Supabase credentials to initialize.</p>
+        <div class="form-group">
+          <label>Supabase URL</label>
+          <input type="text" id="setup-url" class="form-control" placeholder="https://xyzcompany.supabase.co" />
+        </div>
+        <div class="form-group">
+          <label>Supabase Anon Key</label>
+          <input type="password" id="setup-key" class="form-control" placeholder="eyJh..." />
+        </div>
+        <button id="btn-save-setup" class="btn btn-primary btn-full">Save & Continue</button>
+        <p style="margin-top: 16px; font-size: 11px; text-align: left; opacity: 0.7">
+          To skip this screen permanently, edit the CONFIG variable inside index.html.
+        </p>
+      </div>
+    </div>
+
+    <div id="public-view" class="hidden">
+      <div class="glowing-bg"></div>
+
+      <nav class="public-nav">
+        <div class="brand-logo">KONEKSIVIBE</div>
+        <div>
+          <a href="#stats" class="btn btn-secondary"><i class="ph ph-chart-bar"></i> Stats</a>
+        </div>
+      </nav>
+
+      <section class="hero-section">
+        <span class="hero-badge"> 100% TRUSTED SERVICE</span>
+        <h1 class="hero-title">Unlock & Unblock IMEI<br />Terpercaya Sejak 2021</h1>
+        <p class="hero-subtitle">
+          Jangan biarkan device kamu hilang sinyal! Kami hadir memberikan solusi dengan <b>proses yang satset, aman, dan bergaransi</b>. Ragu? Konsultasi dulu
+          aja, gratis! Cek langsung ribuan bukti nyatanya di bawah.
+        </p>
+
+        <div class="features-row">
+          <div class="feature-item"><i class="ph-fill ph-calendar-check"></i> Terpercaya Sejak 2021</div>
+          <div class="feature-item"><i class="ph-fill ph-users-three"></i> Ribuan Testimoni Done</div>
+          <div class="feature-item"><i class="ph-fill ph-lightning"></i> Proses Satset</div>
+          <div class="feature-item"><i class="ph-fill ph-chat-circle-text"></i> Konsultasi Free</div>
+        </div>
+      </section>
+
+      <main class="public-container" id="stats">
+        <div class="toolbar glass-panel">
+          <div class="filters">
+            <select id="pub-filter-year" class="form-control" style="width: auto; min-width: 120px">
+              <option value="ALL">All Years</option>
+            </select>
+            <select id="pub-filter-status" class="form-control" style="width: auto; min-width: 160px">
+              <option value="ALL">All Categories</option>
+              <option value="TESTIMONIAL" selected>Testimoni Imei</option>
+              <option value="NON-TESTIMONIAL">Testimoni Non Imei</option>
+            </select>
+          </div>
+          <div class="search-box">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="pub-search-input" class="form-control" placeholder="Search device or id..." />
+          </div>
+        </div>
+
+        <div class="image-grid" id="public-image-grid"></div>
+      </main>
+
+      <footer>
+        &copy; 2026 IMEI Unlock Service. All rights reserved. <br />
+        <a href="#" id="link-admin-login" class="admin-link">Admin Portal</a>
+      </footer>
+    </div>
+
+    <div id="login-view" class="hidden">
+      <div class="glass-panel auth-card">
+        <div style="font-size: 48px; color: var(--accent); margin-bottom: 16px"><i class="ph-fill ph-lock-key"></i></div>
+        <h1>Admin Portal</h1>
+        <p>Sign in to manage records</p>
+        <form id="login-form">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" class="form-control" required placeholder="admin@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" class="form-control" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="btn-login"><i class="ph ph-sign-in"></i> Sign In</button>
+        </form>
+        <button class="btn btn-secondary btn-full" style="margin-top: 12px" id="btn-back-public"><i class="ph ph-arrow-left"></i> Back to Public View</button>
+      </div>
+    </div>
+
+    <div id="app-view" class="hidden">
+      <header class="admin-header">
+        <div class="brand-logo">
+          <i class="ph-fill ph-images"></i>
+          <div style="line-height: 1.2">
+            <div style="font-size: 16px">IMEI ARCHIVE</div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: normal">Admin Dashboard</div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center">
+          <button class="btn btn-secondary" id="btn-export"><i class="ph ph-download-simple"></i> CSV</button>
+          <button class="btn btn-primary" id="btn-open-upload"><i class="ph ph-upload-simple"></i> Upload</button>
+          <button class="btn btn-secondary" id="btn-logout"><i class="ph ph-sign-out"></i></button>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <div class="stats-grid" id="stats-container">
+          <div class="glass-panel stat-card">
+            <div class="stat-title">Total Images</div>
+            <div class="stat-value" id="stat-total">0</div>
+          </div>
+          <div class="glass-panel stat-card testimonial-stat">
+            <div class="stat-title">Testimonial</div>
+            <div class="stat-value" id="stat-testi">0</div>
+          </div>
+          <div class="glass-panel stat-card nontestimonial-stat">
+            <div class="stat-title">Non-Testimonial</div>
+            <div class="stat-value" id="stat-nontesti">0</div>
+          </div>
+          <div class="glass-panel stat-card">
+            <div class="stat-title">Active Years</div>
+            <div class="stat-value" id="stat-years">0</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters">
+            <select id="admin-filter-year" class="form-control" style="width: auto">
+              <option value="ALL">All Years</option>
+            </select>
+            <select id="admin-filter-status" class="form-control" style="width: auto">
+              <option value="ALL">All Status</option>
+              <option value="TESTIMONIAL">Testimonial</option>
+              <option value="NON-TESTIMONIAL">Non-Testimonial</option>
+            </select>
+          </div>
+          <div class="search-box">
+            <i class="ph ph-magnifying-glass"></i>
+            <input type="text" id="admin-search-input" class="form-control" placeholder="Search filename..." />
+          </div>
+        </div>
+
+        <div class="image-grid" id="admin-image-grid"></div>
+      </main>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal-overlay" id="upload-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Bulk Upload PNG</h3>
+          <button class="close-btn" data-close="upload-modal"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Target Year</label>
+            <div style="display: flex; gap: 8px">
+              <select id="upload-year" class="form-control"></select>
+              <input type="number" id="upload-new-year" class="form-control hidden" placeholder="e.g. 2027" style="width: 120px" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="upload-status" class="form-control">
+              <option value="TESTIMONIAL">TESTIMONIAL</option>
+              <option value="NON-TESTIMONIAL">NON-TESTIMONIAL</option>
+            </select>
+          </div>
+          <div class="drop-zone" id="drop-zone">
+            <i class="ph ph-file-png"></i>
+            <p>Drag & Drop PNG files here</p>
+            <p style="font-size: 11px; margin-top: 4px">or click to browse (Max 1MB per file)</p>
+            <input type="file" id="file-input" multiple accept=".png" class="hidden" />
+          </div>
+          <div id="upload-preview-container" class="hidden">
+            <p style="font-size: 12px; margin-top: 16px; color: var(--text-muted)" id="upload-stats-text"></p>
+            <div id="upload-preview-list"></div>
+            <div class="progress-bar-container" id="upload-progress-container">
+              <div class="progress-bar" id="upload-progress"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="upload-modal">Cancel</button>
+          <button class="btn btn-primary" id="btn-start-upload" disabled>Upload Files</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="edit-modal">
+      <div class="modal-content" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Edit Metadata</h3>
+          <button class="close-btn" data-close="edit-modal"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" />
+          <input type="hidden" id="edit-old-url" />
+          <div class="form-group">
+            <label>File Name</label>
+            <input type="text" id="edit-filename" class="form-control" readonly disabled />
+          </div>
+          <div class="form-group">
+            <label>Year</label>
+            <input type="number" id="edit-year" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="edit-status" class="form-control">
+              <option value="TESTIMONIAL">TESTIMONIAL</option>
+              <option value="NON-TESTIMONIAL">NON-TESTIMONIAL</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="edit-modal">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-edit">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="delete-modal">
+      <div class="modal-content" style="max-width: 400px">
+        <div class="modal-header">
+          <h3>Confirm Deletion</h3>
+          <button class="close-btn" data-close="delete-modal"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete this testimonial?</p>
+          <input type="hidden" id="delete-id" /><input type="hidden" id="delete-url" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="delete-modal">Cancel</button>
+          <button class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="viewer-modal">
+      <div class="modal-content">
+        <button class="viewer-close" data-close="viewer-modal"><i class="ph ph-x"></i></button>
+        <button class="viewer-nav viewer-prev" id="viewer-prev"><i class="ph ph-caret-left"></i></button>
+        <img src="" class="viewer-img" id="viewer-image" alt="Viewer" />
+        <button class="viewer-nav viewer-next" id="viewer-next"><i class="ph ph-caret-right"></i></button>
+        <div class="viewer-meta" id="viewer-meta-text"></div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+  </body>
+
+  <script src="app.js"></script>
+</html>
