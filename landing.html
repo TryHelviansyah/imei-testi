@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KoneksiVibe Solusi Jaringan Perangkat Anda</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="app.js"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: {
+                900: "#050816",
+                800: "#0B1020",
+                700: "#111827",
+              },
+              accent: {
+                400: "#60A5FA",
+                500: "#3B82F6",
+                600: "#2563EB",
+              },
+              text: {
+                main: "#FFFFFF",
+                mut: "#CBD5E1",
+                dim: "#94A3B8",
+              },
+            },
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            animation: {
+              float: "float 6s ease-in-out infinite",
+              "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+              "grid-move": "gridMove 20s linear infinite",
+              "signal-switch": "signalSwitch 6s infinite",
+            },
+            keyframes: {
+              float: {
+                "0%, 100%": { transform: "translateY(0)" },
+                "50%": { transform: "translateY(-20px)" },
+              },
+              gridMove: {
+                "0%": { transform: "translateY(0)" },
+                "100%": { transform: "translateY(40px)" },
+              },
+              signalSwitch: {
+                "0%, 45%": { opacity: "1" },
+                "50%, 95%": { opacity: "0" },
+                "100%": { opacity: "1" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <style>
+      body {
+        background-color: #050816;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
+
+      .bg-grid-pattern {
+        background-size: 40px 40px;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .glass-card:hover {
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .text-gradient {
+        background: linear-gradient(to right, #ffffff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .text-gradient-blue {
+        background: linear-gradient(to right, #60a5fa, #3b82f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .is-revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      .mockup-screen {
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Logo blend trick if needed */
+      .logo-img {
+        mix-blend-mode: screen; /* Helps dark background logos blend in slightly, opsional */
+      }
+
+      /* Typing indicator animation for AI Bot */
+      .typing-dot {
+        animation: typingDot 1.4s infinite ease-in-out both;
+      }
+      .typing-dot:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .typing-dot:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+      @keyframes typingDot {
+        0%,
+        80%,
+        100% {
+          transform: scale(0);
+          opacity: 0.5;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-accent-500/30 selection:text-white">
+    <div id="app" class="min-h-screen relative overflow-hidden" v-cloak>
+      <nav
+        class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        :class="{'bg-bg-900/80 backdrop-blur-lg border-b border-white/5 py-4': scrolled, 'py-6': !scrolled}"
+      >
+        <div class="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+          <div class="flex items-center gap-3 cursor-pointer group" @click="scrollToTop">
+            <img
+              src="img/logo.png"
+              alt="KoneksiVibe Logo"
+              class="h-10 w-10 rounded-xl object-cover border border-white/10 group-hover:border-accent-500/50 transition-colors"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <i class="ph-fill ph-cell-signal-full text-accent-500 text-2xl" style="display: none"></i>
+            <span class="text-xl font-bold tracking-tight text-white">Koneksi<span class="text-accent-500">Vibe</span></span>
+          </div>
+          <div class="hidden md:flex items-center gap-8">
+            <a href="#masalah" class="text-sm font-medium text-text-mut hover:text-white transition-colors">Masalah</a>
+            <a href="#solusi" class="text-sm font-medium text-text-mut hover:text-white transition-colors">Solusi</a>
+            <a href="#faq" class="text-sm font-medium text-text-mut hover:text-white transition-colors">FAQ</a>
+            <a href="index.html" class="text-sm font-medium text-text-mut hover:text-white transition-colors">Testimoni</a>
+          </div>
+          <div>
+            <a
+              href="index.html"
+              class="relative inline-flex h-10 items-center justify-center overflow-hidden rounded-full bg-accent-600 px-6 font-medium text-white transition-all hover:bg-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-2 focus:ring-offset-bg-900"
+            >
+              Testimoni
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <main>
+        <section class="relative min-h-screen flex items-center pt-24 pb-12 overflow-hidden">
+          <div class="absolute inset-0 bg-grid-pattern opacity-30"></div>
+          <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-accent-600/20 rounded-full blur-[120px] mix-blend-screen pointer-events-none"></div>
+          <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] mix-blend-screen pointer-events-none"></div>
+
+          <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10 w-full grid lg:grid-cols-2 gap-16 items-center">
+            <div class="reveal-on-scroll">
+              <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-accent-500/30 bg-accent-500/10 text-accent-400 text-sm font-medium mb-6"
+              >
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-500"></span>
+                </span>
+                Sistem & Dukungan Aktif 24/7
+              </div>
+
+              <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight tracking-tight mb-6">
+                <span class="block text-gradient">Jaringan Hilang</span>
+                <span class="block text-gradient">Tiba-Tiba?</span>
+                <span class="block mt-2 text-3xl md:text-4xl text-accent-400">Jangan Panik.</span>
+              </h1>
+
+              <p class="text-xl md:text-2xl text-text-main font-medium mb-4">Perangkat Anda Masih Bisa Digunakan Kembali.</p>
+
+              <p class="text-base md:text-lg text-text-dim mb-10 max-w-xl leading-relaxed">
+                KoneksiVibe membantu ribuan pengguna mengatasi masalah jaringan perangkat dengan solusi profesional dan dukungan yang responsif.
+              </p>
+
+              <div class="flex flex-col sm:flex-row gap-4">
+                <a
+                  href="#kontak"
+                  class="flex items-center justify-center gap-2 h-14 rounded-full bg-white text-bg-900 px-8 font-semibold transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                >
+                  Konsultasi Gratis <i class="ph-bold ph-arrow-right"></i>
+                </a>
+                <a
+                  href="#faq"
+                  class="flex items-center justify-center gap-2 h-14 rounded-full bg-white/5 border border-white/10 text-white px-8 font-medium transition-all hover:bg-white/10"
+                >
+                  Lihat FAQ
+                </a>
+              </div>
+            </div>
+
+            <div class="relative w-full max-w-md mx-auto lg:ml-auto reveal-on-scroll" style="transition-delay: 200ms">
+              <div
+                class="relative w-[300px] h-[600px] mx-auto bg-bg-800 rounded-[3rem] border-[8px] border-bg-700 shadow-2xl shadow-accent-500/20 overflow-hidden z-10 animate-float"
+              >
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-7 bg-bg-700 rounded-b-3xl z-20"></div>
+
+                <div class="absolute inset-0 bg-bg-900 mockup-screen flex flex-col items-center pt-20 px-6">
+                  <div class="absolute inset-0 flex flex-col items-center justify-center bg-bg-900 animate-signal-switch">
+                    <div class="w-24 h-24 rounded-full bg-red-500/10 flex items-center justify-center mb-6 border border-red-500/20">
+                      <i class="ph-bold ph-warning text-4xl text-red-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">No Service</h3>
+                    <p class="text-text-dim text-center text-sm px-8">Jaringan seluler tidak tersedia. Panggilan dan data tidak dapat digunakan.</p>
+
+                    <div class="mt-12 w-full space-y-4 px-6">
+                      <div class="h-12 w-full rounded-xl bg-white/5 animate-pulse"></div>
+                      <div class="h-12 w-full rounded-xl bg-white/5 animate-pulse"></div>
+                    </div>
+                  </div>
+
+                  <div class="absolute inset-0 flex flex-col items-center justify-center bg-bg-900">
+                    <div class="w-24 h-24 rounded-full bg-green-500/10 flex items-center justify-center mb-6 border border-green-500/20 relative">
+                      <div class="absolute inset-0 rounded-full border border-green-500/50 animate-ping"></div>
+                      <i class="ph-bold ph-check-circle text-4xl text-green-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Signal Active</h3>
+                    <p class="text-text-dim text-center text-sm px-8">Terhubung ke jaringan 5G. Perangkat Anda siap digunakan.</p>
+
+                    <div class="mt-12 w-full space-y-4 px-6">
+                      <div class="h-12 w-full rounded-xl bg-accent-500/20 border border-accent-500/30 flex items-center px-4 gap-3">
+                        <i class="ph-fill ph-cell-signal-full text-accent-500"></i>
+                        <span class="text-sm font-medium">Jaringan 5G Terhubung</span>
+                      </div>
+                      <div class="h-12 w-full rounded-xl bg-white/5 flex items-center px-4 gap-3">
+                        <i class="ph-fill ph-sim-card text-text-mut"></i>
+                        <span class="text-sm text-text-mut font-medium">SIM Terbaca</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="absolute top-2 left-6 right-6 flex justify-between items-center text-[10px] text-text-mut z-20 font-medium">
+                    <span>09:41</span>
+                    <div class="flex items-center gap-1.5">
+                      <i class="ph-fill ph-cell-signal-none relative z-30"></i>
+                      <i class="ph-fill ph-wifi-high"></i>
+                      <i class="ph-fill ph-battery-full"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="py-12 border-y border-white/5 bg-bg-800/50 relative z-20">
+          <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-12">
+              <div
+                v-for="(stat, index) in stats"
+                :key="index"
+                class="text-center reveal-on-scroll glass-card rounded-2xl p-6 transition-transform hover:-translate-y-1"
+                :style="`transition-delay: ${index * 100}ms`"
+              >
+                <h4 class="text-3xl md:text-4xl font-bold text-gradient-blue mb-2">{{ stat.value }}</h4>
+                <p class="text-text-dim text-sm font-medium uppercase tracking-wider">{{ stat.label }}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="masalah" class="py-24 relative overflow-hidden">
+          <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal-on-scroll">
+              <h2 class="text-3xl md:text-5xl font-bold mb-6 text-gradient tracking-tight">Apakah Anda Mengalami Salah Satu Masalah Ini?</h2>
+              <p class="text-text-dim text-lg">Jangan biarkan perangkat mahal Anda menjadi pajangan. Kami memahami rasa frustrasi Anda.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div
+                v-for="(problem, index) in problems"
+                :key="index"
+                class="glass-card rounded-2xl p-8 reveal-on-scroll group cursor-pointer relative overflow-hidden"
+                :style="`transition-delay: ${index * 100}ms`"
+              >
+                <div
+                  class="absolute top-0 right-0 w-32 h-32 bg-accent-500/10 rounded-full blur-2xl -mr-10 -mt-10 transition-opacity group-hover:opacity-100 opacity-0"
+                ></div>
+                <div
+                  class="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-6 text-accent-400 group-hover:scale-110 group-hover:bg-accent-500/20 transition-all duration-300"
+                >
+                  <i :class="problem.icon" class="text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold text-white mb-3">{{ problem.title }}</h3>
+                <p class="text-text-dim text-sm leading-relaxed">{{ problem.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="py-24 bg-bg-800 relative">
+          <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-0 items-center rounded-3xl overflow-hidden border border-white/5 reveal-on-scroll">
+              <div class="p-10 md:p-16 bg-red-950/20 relative overflow-hidden h-full flex flex-col justify-center">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-red-500/10 blur-[80px] rounded-full"></div>
+                <div class="relative z-10">
+                  <div class="inline-block px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 font-bold tracking-widest text-sm mb-6">
+                    MITOS
+                  </div>
+                  <h3 class="text-2xl md:text-3xl font-medium text-white/90 leading-relaxed italic">
+                    "HP yang mengalami masalah jaringan, No Service, atau terblokir harus dibuang dan tidak bisa digunakan di Indonesia lagi."
+                  </h3>
+                </div>
+              </div>
+
+              <div
+                class="p-10 md:p-16 bg-accent-950/20 relative overflow-hidden h-full flex flex-col justify-center border-t lg:border-t-0 lg:border-l border-white/5 glass-card"
+              >
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-accent-500/10 blur-[80px] rounded-full"></div>
+                <div class="relative z-10">
+                  <div
+                    class="inline-block px-4 py-1.5 rounded-full bg-accent-500/10 border border-accent-500/20 text-accent-400 font-bold tracking-widest text-sm mb-6"
+                  >
+                    FAKTA
+                  </div>
+                  <h3 class="text-2xl md:text-3xl font-medium text-white leading-relaxed">
+                    "Perangkat tidak selalu harus ditinggalkan. Dengan penanganan profesional dan terpercaya, perangkat Anda dapat kembali terhubung ke
+                    jaringan."
+                  </h3>
+                  <div class="mt-8 flex items-center gap-3 text-text-dim text-sm font-medium">
+                    <i class="ph-fill ph-check-circle text-green-500 text-xl"></i>
+                    Solusi legal, aman, dan bergaransi.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="solusi" class="py-24 relative overflow-hidden">
+          <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal-on-scroll">
+              <h2 class="text-3xl md:text-5xl font-bold mb-6 text-gradient tracking-tight">Kenapa Banyak Orang Memilih KoneksiVibe?</h2>
+              <p class="text-text-dim text-lg">Kami memberikan lebih dari sekadar perbaikan, kami memberikan ketenangan pikiran.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div
+                v-for="(feature, index) in features"
+                :key="index"
+                class="flex items-start gap-4 p-6 glass-card rounded-2xl reveal-on-scroll"
+                :style="`transition-delay: ${index * 100}ms`"
+              >
+                <div class="flex-shrink-0 w-12 h-12 rounded-full bg-accent-500/10 border border-accent-500/20 flex items-center justify-center text-accent-400">
+                  <i :class="feature.icon" class="text-2xl"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-semibold text-white mb-2">{{ feature.title }}</h3>
+                  <p class="text-text-dim text-sm leading-relaxed">{{ feature.desc }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" class="py-24 bg-bg-800 relative">
+          <div class="max-w-4xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-16 reveal-on-scroll">
+              <h2 class="text-3xl md:text-5xl font-bold mb-6 text-gradient tracking-tight">Pertanyaan yang Sering Diajukan</h2>
+            </div>
+
+            <div class="space-y-4">
+              <div
+                v-for="(faq, index) in faqs"
+                :key="index"
+                class="glass-card rounded-2xl overflow-hidden reveal-on-scroll"
+                :style="`transition-delay: ${index * 100}ms`"
+              >
+                <button @click="toggleFaq(index)" class="w-full px-8 py-6 text-left flex justify-between items-center focus:outline-none">
+                  <span class="text-lg font-medium text-white pr-8">{{ faq.q }}</span>
+                  <i
+                    class="ph-bold ph-caret-down text-text-dim transition-transform duration-300"
+                    :class="{'rotate-180 text-accent-400': activeIndex === index}"
+                  ></i>
+                </button>
+                <div
+                  class="overflow-hidden transition-all duration-300 ease-in-out"
+                  :style="{ maxHeight: activeIndex === index ? '200px' : '0px', opacity: activeIndex === index ? '1' : '0' }"
+                >
+                  <div class="px-8 pb-6 text-text-dim leading-relaxed border-t border-white/5 pt-4">{{ faq.a }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="py-24 relative overflow-hidden">
+          <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="mb-12 reveal-on-scroll flex flex-col md:flex-row justify-between items-end gap-6">
+              <div class="max-w-2xl">
+                <h2 class="text-3xl md:text-5xl font-bold mb-6 text-gradient tracking-tight">Dipercaya Oleh Ribuan Pengguna</h2>
+                <p class="text-text-dim text-lg">Bukti nyata dari mereka yang telah kami bantu menghubungkan kembali perangkatnya.</p>
+              </div>
+              <div class="flex gap-2">
+                <div
+                  class="w-12 h-12 rounded-full glass-card flex items-center justify-center cursor-pointer hover:bg-white/10 transition-colors"
+                  @click="scrollTestimonials('left')"
+                >
+                  <i class="ph-bold ph-arrow-left text-white"></i>
+                </div>
+                <div
+                  class="w-12 h-12 rounded-full glass-card flex items-center justify-center cursor-pointer hover:bg-white/10 transition-colors"
+                  @click="scrollTestimonials('right')"
+                >
+                  <i class="ph-bold ph-arrow-right text-white"></i>
+                </div>
+              </div>
+            </div>
+
+            <div id="testimonial-container" class="flex overflow-x-auto gap-6 pb-8 no-scrollbar snap-x reveal-on-scroll scroll-smooth">
+              <div v-for="(review, index) in reviews" :key="index" class="snap-center shrink-0 w-[350px] md:w-[400px] glass-card rounded-2xl p-8">
+                <div class="flex gap-1 text-accent-400 mb-6">
+                  <i class="ph-fill ph-star text-lg" v-for="i in 5" :key="i"></i>
+                </div>
+                <p class="text-white/90 text-lg mb-8 leading-relaxed">"{{ review.text }}"</p>
+                <div class="flex items-center gap-4 border-t border-white/5 pt-6">
+                  <div class="w-12 h-12 rounded-full bg-accent-900 flex items-center justify-center font-bold text-accent-400 border border-accent-500/20">
+                    {{ review.initials }}
+                  </div>
+                  <div>
+                    <h4 class="text-white font-medium">{{ review.name }}</h4>
+                    <p class="text-text-dim text-sm">{{ review.device }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 text-center reveal-on-scroll">
+              <a
+                href="LINK_GDRIVE_ATAU_NOTION_ANDA_DISINI"
+                target="_blank"
+                class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 text-white font-medium hover:-translate-y-1 group"
+              >
+                Lihat Bukti Testimoni Lengkap
+                <i class="ph-bold ph-arrow-up-right text-accent-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="kontak" class="py-24 relative overflow-hidden">
+          <div class="max-w-5xl mx-auto px-6 md:px-12">
+            <div class="relative rounded-[3rem] overflow-hidden glass-card border border-accent-500/20 reveal-on-scroll">
+              <div class="absolute inset-0 bg-gradient-to-b from-accent-600/20 to-transparent opacity-50"></div>
+              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-accent-500/10 blur-[100px] rounded-full"></div>
+
+              <div class="relative z-10 p-12 md:p-20 text-center">
+                <div class="w-20 h-20 mx-auto bg-white/5 border border-white/10 rounded-full flex items-center justify-center mb-8">
+                  <i class="ph-fill ph-chat-circle-dots text-4xl text-accent-400"></i>
+                </div>
+
+                <h2 class="text-3xl md:text-5xl font-bold mb-6 text-white tracking-tight">Masih Bingung Dengan Masalah Jaringan Perangkat Anda?</h2>
+                <p class="text-text-mut text-lg md:text-xl mb-10 max-w-2xl mx-auto">
+                  Tanyakan apa saja. Tim profesional kami siap membantu Anda menganalisa dan memberikan solusi terbaik. Konsultasi 100% Gratis.
+                </p>
+
+                <a
+                  href="#"
+                  class="inline-flex h-16 items-center justify-center overflow-hidden rounded-full bg-white px-10 font-bold text-bg-900 transition-all hover:scale-105 hover:shadow-[0_0_30px_rgba(59,130,246,0.5)] gap-3 text-lg"
+                >
+                  Hubungi KoneksiVibe
+                  <i class="ph-bold ph-whatsapp text-2xl text-green-600"></i>
+                </a>
+                <p class="text-sm text-text-dim mt-6 flex justify-center items-center gap-2">
+                  <i class="ph-fill ph-lock-key"></i> Percakapan Anda aman dan rahasia.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
+          <div
+            class="pointer-events-auto transition-all duration-300 origin-bottom-right mb-4 rounded-2xl glass-card border border-accent-500/30 overflow-hidden flex flex-col shadow-2xl shadow-accent-500/20"
+            :class="isChatOpen ? 'w-[350px] h-[500px] opacity-100 scale-100' : 'w-0 h-0 opacity-0 scale-50'"
+          >
+            <div class="bg-bg-800/80 backdrop-blur-md border-b border-white/5 p-4 flex justify-between items-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-r from-accent-600/10 to-transparent"></div>
+              <div class="flex items-center gap-3 relative z-10">
+                <div class="w-10 h-10 rounded-full bg-accent-500/20 border border-accent-500/30 flex items-center justify-center relative">
+                  <i class="ph-fill ph-robot text-accent-400 text-xl"></i>
+                  <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-bg-800"></span>
+                </div>
+                <div>
+                  <h4 class="text-white font-semibold text-sm">KoneksiBot AI</h4>
+                  <p class="text-[10px] text-accent-400 font-medium">Powered by Gemini</p>
+                </div>
+              </div>
+              <button @click="toggleChat" class="text-text-dim hover:text-white transition-colors relative z-10 p-1">
+                <i class="ph-bold ph-x text-lg"></i>
+              </button>
+            </div>
+
+            <div ref="chatContainer" class="flex-1 p-4 overflow-y-auto flex flex-col gap-4 bg-bg-900/90 custom-scrollbar scroll-smooth">
+              <div
+                v-for="(msg, index) in chatMessages"
+                :key="index"
+                class="flex flex-col max-w-[85%]"
+                :class="msg.role === 'user' ? 'self-end items-end' : 'self-start items-start'"
+              >
+                <span class="text-[10px] text-text-dim mb-1 px-1">{{ msg.role === 'user' ? 'Anda' : 'KoneksiBot' }}</span>
+                <div
+                  class="px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap"
+                  :class="msg.role === 'user' ? 'bg-accent-600 text-white rounded-tr-sm' : 'bg-white/5 border border-white/5 text-text-mut rounded-tl-sm'"
+                >
+                  {{ msg.text }}
+                </div>
+              </div>
+
+              <div v-if="isChatLoading" class="self-start flex flex-col items-start max-w-[80%]">
+                <span class="text-[10px] text-text-dim mb-1 px-1">KoneksiBot</span>
+                <div class="px-4 py-3.5 rounded-2xl rounded-tl-sm bg-white/5 border border-white/5 flex items-center gap-1.5">
+                  <div class="w-2 h-2 rounded-full bg-accent-400 typing-dot"></div>
+                  <div class="w-2 h-2 rounded-full bg-accent-400 typing-dot"></div>
+                  <div class="w-2 h-2 rounded-full bg-accent-400 typing-dot"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 bg-bg-800 border-t border-white/5">
+              <form @submit.prevent="sendMessage" class="relative flex items-center">
+                <input
+                  type="text"
+                  v-model="userInput"
+                  placeholder="Tanya masalah jaringan HP Anda..."
+                  class="w-full bg-bg-900 border border-white/10 rounded-full py-3 pl-4 pr-12 text-sm text-white placeholder-text-dim focus:outline-none focus:border-accent-500/50 transition-colors"
+                  :disabled="isChatLoading"
+                />
+                <button
+                  type="submit"
+                  class="absolute right-2 w-8 h-8 rounded-full bg-accent-600 flex items-center justify-center text-white hover:bg-accent-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  :disabled="!userInput.trim() || isChatLoading"
+                >
+                  <i class="ph-fill ph-paper-plane-tilt"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <button
+            @click="toggleChat"
+            class="pointer-events-auto group relative w-16 h-16 rounded-full bg-accent-600 flex items-center justify-center text-white shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:scale-105 transition-all duration-300 border border-accent-400/50"
+          >
+            <div class="absolute inset-0 rounded-full bg-accent-400 blur-xl opacity-40 group-hover:opacity-60 transition-opacity"></div>
+            <i
+              class="text-3xl transition-transform duration-300 relative z-10"
+              :class="isChatOpen ? 'ph-bold ph-x rotate-90' : 'ph-fill ph-chat-teardrop-text hover:-rotate-12'"
+            ></i>
+            <span v-if="!isChatOpen" class="absolute top-0 right-0 w-4 h-4 bg-red-500 border-2 border-bg-900 rounded-full animate-pulse"></span>
+          </button>
+        </div>
+      </main>
+
+      <footer class="bg-bg-900 border-t border-white/5 pt-16 pb-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div class="col-span-1 md:col-span-2">
+              <div class="flex items-center gap-3 mb-6">
+                <img
+                  src="img/logo.png"
+                  alt="KoneksiVibe Logo"
+                  class="h-10 w-10 rounded-xl object-cover border border-white/10"
+                  onerror="
+                    this.style.display = 'none';
+                    this.nextElementSibling.style.display = 'block';
+                  "
+                />
+                <i class="ph-fill ph-cell-signal-full text-accent-500 text-2xl" style="display: none"></i>
+                <span class="text-2xl font-bold tracking-tight text-white">Koneksi<span class="text-accent-500">Vibe</span></span>
+              </div>
+              <p class="text-text-dim leading-relaxed max-w-sm mb-6">
+                Solusi profesional terpercaya untuk aktivasi jaringan dan masalah konektivitas perangkat Anda. Cepat, aman, dan bergaransi.
+              </p>
+              <div class="flex gap-4">
+                <a
+                  href="#"
+                  class="w-10 h-10 rounded-full glass-card flex items-center justify-center text-white hover:text-accent-400 hover:border-accent-500/50 transition-all"
+                >
+                  <i class="ph-fill ph-instagram-logo text-xl"></i>
+                </a>
+                <a
+                  href="#"
+                  class="w-10 h-10 rounded-full glass-card flex items-center justify-center text-white hover:text-accent-400 hover:border-accent-500/50 transition-all"
+                >
+                  <i class="ph-fill ph-facebook-logo text-xl"></i>
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-white font-semibold mb-6">Layanan</h4>
+              <ul class="space-y-4 text-text-dim">
+                <li>
+                  <a href="#" class="hover:text-accent-400 transition-colors">Konsultasi Jaringan</a>
+                </li>
+                <li>
+                  <a href="#" class="hover:text-accent-400 transition-colors">Perbaikan No Service</a>
+                </li>
+                <li>
+                  <a href="#" class="hover:text-accent-400 transition-colors">Aktivasi Perangkat</a>
+                </li>
+                <li>
+                  <a href="#" class="hover:text-accent-400 transition-colors">Cek Status Jaringan</a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 class="text-white font-semibold mb-6">Bantuan</h4>
+              <ul class="space-y-4 text-text-dim">
+                <li>
+                  <a href="#faq" class="hover:text-accent-400 transition-colors">FAQ</a>
+                </li>
+                <li>
+                  <a href="#" class="hover:text-accent-400 transition-colors">Syarat & Ketentuan</a>
+                </li>
+                <li>
+                  <a href="#" class="hover:text-accent-400 transition-colors">Kebijakan Privasi</a>
+                </li>
+                <li>
+                  <a href="#kontak" class="hover:text-accent-400 transition-colors">Hubungi Kami</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const { createApp, ref, onMounted, onUnmounted } = Vue;
+
+      createApp({
+        setup() {
+          const scrolled = ref(false);
+
+          const handleScroll = () => {
+            scrolled.value = window.scrollY > 50;
+          };
+
+          const scrollToTop = () => {
+            window.scrollTo({
+              top: 0,
+              behavior: "smooth",
+            });
+          };
+
+          const currentYear = ref(new Date().getFullYear());
+
+          const stats = ref([
+            { value: "2021+", label: "Berdiri Sejak" },
+            { value: "1000+", label: "Customer Dilayani" },
+            { value: "100%", label: "Garansi Layanan" },
+            { value: "24/7", label: "Respons Cepat" },
+          ]);
+
+          const problems = ref([
+            {
+              icon: "ph-duotone ph-warning-octagon",
+              title: "Sinyal Hilang",
+              desc: "Sinyal perangkat tiba-tiba hilang tanpa alasan yang jelas saat digunakan.",
+            },
+            {
+              icon: "ph-duotone ph-prohibit",
+              title: "No Service",
+              desc: 'Status bar menunjukkan "No Service" atau "Tidak Ada Layanan" secara permanen.',
+            },
+            {
+              icon: "ph-duotone ph-phone-disconnect",
+              title: "Tidak Bisa Telepon",
+              desc: "Panggilan masuk dan keluar ditolak atau otomatis terputus oleh sistem.",
+            },
+            {
+              icon: "ph-duotone ph-chat-circle-slash",
+              title: "Tidak Bisa SMS",
+              desc: "Gagal mengirim atau menerima pesan teks OTP dari bank atau aplikasi penting.",
+            },
+            {
+              icon: "ph-duotone ph-airplane-landing",
+              title: "Baru Pulang Dari Luar Negeri",
+              desc: "Perangkat yang dibeli di luar negeri tidak bisa menggunakan SIM Card lokal.",
+            },
+            {
+              icon: "ph-duotone ph-wifi-slash",
+              title: "Data Seluler Mati",
+              desc: "Sinyal bar muncul tetapi koneksi internet seluler (4G/5G) tidak dapat terhubung.",
+            },
+          ]);
+
+          const features = ref([
+            {
+              icon: "ph-duotone ph-calendar-check",
+              title: "Sejak 2021",
+              desc: "Berpengalaman menangani berbagai jenis masalah jaringan perangkat dari berbagai merek.",
+            },
+            {
+              icon: "ph-duotone ph-users-three",
+              title: "Ribuan Customer",
+              desc: "Telah dipercaya oleh ribuan pengguna di seluruh Indonesia dengan tingkat kepuasan tinggi.",
+            },
+            {
+              icon: "ph-duotone ph-chats",
+              title: "Konsultasi Gratis",
+              desc: "Tanyakan masalah Anda tanpa biaya. Kami analisa dan berikan solusi transparan.",
+            },
+            {
+              icon: "ph-duotone ph-shield-check",
+              title: "Dukungan Profesional",
+              desc: "Tim kami terdiri dari teknisi software berpengalaman yang bekerja dengan standar tinggi.",
+            },
+            {
+              icon: "ph-duotone ph-book-open-text",
+              title: "Proses Mudah",
+              desc: "Penjelasan yang transparan, tidak ada istilah teknis yang membingungkan. Semua clear.",
+            },
+            {
+              icon: "ph-duotone ph-medal",
+              title: "Garansi 100%",
+              desc: "Kami memberikan jaminan uang kembali atau perbaikan ulang jika masalah tidak teratasi.",
+            },
+          ]);
+
+          const activeIndex = ref(0);
+
+          const faqs = ref([
+            {
+              q: "Apa itu IMEI dan kenapa penting?",
+              a: "IMEI (International Mobile Equipment Identity) adalah nomor identitas unik untuk setiap perangkat ponsel. Di Indonesia, regulasi mewajibkan IMEI terdaftar agar perangkat dapat mengakses jaringan seluler operator lokal.",
+            },
+            {
+              q: "Kenapa sinyal HP saya bisa tiba-tiba hilang?",
+              a: "Sinyal bisa hilang karena beberapa faktor: pembaruan sistem yang gagal, kerusakan hardware antena, masalah dari provider, atau perangkat terkena pemblokiran akses jaringan karena belum terdaftar di database regulasi lokal.",
+            },
+            {
+              q: "Apakah semua HP luar negeri bermasalah dengan sinyal?",
+              a: "Ya, mayoritas HP yang dibeli dari luar negeri (handcarry/impor) wajib didaftarkan dan dibayar pajaknya setiba di Indonesia. Jika tidak, akses jaringan (sinyal) akan diblokir dalam waktu 90 hari.",
+            },
+            {
+              q: 'Apa arti status "No Service"?',
+              a: 'No Service berarti perangkat Anda mendeteksi SIM card, namun ditolak aksesnya oleh menara BTS (jaringan seluler) setempat. Ini berbeda dengan "No SIM" yang berarti SIM card tidak terbaca sama sekali.',
+            },
+            {
+              q: "Apakah konsultasi benar-benar gratis?",
+              a: "100% Gratis. Anda dapat menghubungi admin kami, menceritakan kronologi masalah HP Anda, dan tim kami akan melakukan pengecekan awal tanpa memungut biaya sepeserpun.",
+            },
+          ]);
+
+          const reviews = ref([
+            {
+              initials: "AD",
+              name: "Andi Darmawan",
+              device: "iPhone 14 Pro Max",
+              text: "Awalnya panik banget beli HP dari luar pas pulang sinyal hilang. Ketemu KoneksiVibe, prosesnya cepat, admin ramah dan sekarang HP lancar jaya dipakai!",
+            },
+            {
+              initials: "SR",
+              name: "Siti Rahma",
+              device: "Samsung S23 Ultra",
+              text: "Sudah muter-muter counter ngga ada yang bisa benerin No Service. Untung ada KoneksiVibe, dikerjain profesional dan langsung on lagi sinyalnya. Recommended!",
+            },
+            {
+              initials: "BP",
+              name: "Budi Prakoso",
+              device: "iPhone 13",
+              text: "Konsultasinya beneran gratis dan dijelasin detail banget penyebabnya apa. Gak asal tembak harga. Garansinya juga beneran berlaku. Top banget pelayanannya.",
+            },
+            {
+              initials: "MA",
+              name: "M. Alif",
+              device: "Google Pixel 7",
+              text: "Susah banget cari jasa untuk HP Pixel, akhirnya nemu KoneksiVibe. Dikerjakan online, panduan jelas, dan sekarang sinyal 5G full bar. Makasih admin!",
+            },
+            {
+              initials: "RN",
+              name: "Rina N.",
+              device: "iPhone 12 Pro",
+              text: "Sinyal mati total setelah update iOS. Puji syukur dibantu team KoneksiVibe secara remote, ga sampe 1 jam sinyal kembali normal. Sukses selalu!",
+            },
+          ]);
+
+          const toggleFaq = (index) => {
+            activeIndex.value = activeIndex.value === index ? null : index;
+          };
+
+          const scrollTestimonials = (direction) => {
+            const container = document.getElementById("testimonial-container");
+
+            const scrollAmount = 400;
+
+            if (container) {
+              if (direction === "left") {
+                container.scrollBy({
+                  left: -scrollAmount,
+                  behavior: "smooth",
+                });
+              } else {
+                container.scrollBy({
+                  left: scrollAmount,
+                  behavior: "smooth",
+                });
+              }
+            }
+          };
+
+          const setupScrollReveal = () => {
+            const observer = new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add("is-revealed");
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px",
+              },
+            );
+
+            setTimeout(() => {
+              document.querySelectorAll(".reveal-on-scroll").forEach((el) => observer.observe(el));
+            }, 100);
+          };
+
+          const isChatOpen = ref(false);
+          const isChatLoading = ref(false);
+          const userInput = ref("");
+          const chatContainer = ref(null);
+
+          const chatMessages = ref([
+            {
+              role: "model",
+              text: 'Halo! Saya KoneksiBot 🤖.\nAda masalah jaringan pada perangkat yang bisa saya bantu analisa? (Misal: "Sinyal tiba-tiba hilang", atau "Beli HP dari luar negeri No Service").',
+            },
+          ]);
+
+          const toggleChat = () => {
+            isChatOpen.value = !isChatOpen.value;
+
+            if (isChatOpen.value) {
+              setTimeout(scrollToBottom, 100);
+            }
+          };
+
+          const scrollToBottom = () => {
+            Vue.nextTick(() => {
+              if (chatContainer.value) {
+                chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
+              }
+            });
+          };
+
+          const sendMessage = async () => {
+            const message = userInput.value.trim();
+            if (!message || isChatLoading.value) return;
+
+            chatMessages.value.push({ role: "user", text: message });
+            userInput.value = "";
+            isChatLoading.value = true;
+            scrollToBottom();
+
+            try {
+              const contents = chatMessages.value.slice(1).map((msg) => ({
+                role: msg.role === "model" ? "model" : "user",
+                parts: [{ text: msg.text }],
+              }));
+
+              // Panggil pakai window.supabaseClient
+              const { data, error } = await window.supabaseClient.functions.invoke("swift-responder", {
+                body: { contents },
+              });
+
+              if (error) throw new Error(error.message || "Edge Function gagal.");
+              if (!data || !data.reply) throw new Error("Response tidak valid.");
+
+              chatMessages.value.push({
+                role: "model",
+                text: data.reply,
+              });
+            } catch (error) {
+              console.error("KoneksiBot Error:", error);
+              chatMessages.value.push({
+                role: "model",
+                text: "Maaf, chatbot sedang mengalami gangguan. Silakan coba lagi beberapa saat atau hubungi Admin melalui tombol Konsultasi Gratis.",
+                isSystemError: true,
+              });
+            } finally {
+              isChatLoading.value = false;
+              scrollToBottom();
+            }
+          };
+
+          onMounted(() => {
+            window.addEventListener("scroll", handleScroll);
+
+            setupScrollReveal();
+          });
+
+          onUnmounted(() => {
+            window.removeEventListener("scroll", handleScroll);
+          });
+
+          return {
+            scrolled,
+            currentYear,
+            stats,
+            problems,
+            features,
+            faqs,
+            reviews,
+            activeIndex,
+            toggleFaq,
+            scrollTestimonials,
+            scrollToTop,
+
+            isChatOpen,
+            isChatLoading,
+            userInput,
+            chatMessages,
+            toggleChat,
+            sendMessage,
+            chatContainer,
+          };
+        },
+      }).mount("#app");
+    </script>
+  </body>
+</html>

@@ -3,22 +3,19 @@ const CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_S9EDGNXda9XfmJvX-FWqOw_Mpja2xZz",
 };
 
-// State
-let supabaseClient = null;
+window.supabaseClient = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 let currentUser = null;
 let allData = [];
 let filteredData = [];
 let uniqueYears = [];
 let viewerCurrentIndex = -1;
 let uploadFilesToProcess = [];
-let isAdminViewActive = false; // true = admin, false = public
+let isAdminViewActive = false;
 
-// Constants
 const BUCKET_NAME = "imei-testimonials";
 const TABLE_NAME = "testimonials";
 const MAX_FILE_SIZE = 1 * 1024 * 1024; // 1MB
 
-// DOM Views
 const setupView = document.getElementById("setup-view");
 const loginView = document.getElementById("login-view");
 const appView = document.getElementById("app-view");
@@ -50,7 +47,6 @@ const openModal = (id) => document.getElementById(id).classList.add("active");
 const closeModal = (id) => document.getElementById(id).classList.remove("active");
 document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", (e) => closeModal(e.currentTarget.dataset.close)));
 
-// Init App Logic
 const initApp = async () => {
   let url = CONFIG.SUPABASE_URL || localStorage.getItem("sb_url");
   let key = CONFIG.SUPABASE_ANON_KEY || localStorage.getItem("sb_key");
