@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IMEI KONEKSIVIBE TESTIMONIAL</title>
+    <title>KoneksiVibe — Galeri Testimoni &amp; Bukti Layanan</title>
+    <link rel="icon" type="image/png" href="img/logo.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#030614" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,7 +27,7 @@
         </div>
         <button id="btn-save-setup" class="btn btn-primary btn-full">Save & Continue</button>
         <p style="margin-top: 16px; font-size: 11px; text-align: left; opacity: 0.7">
-          To skip this screen permanently, edit the CONFIG variable inside index.html.
+          To skip this screen permanently, edit the APP_CONFIG inside js/config/appConfig.js.
         </p>
       </div>
     </div>
@@ -264,5 +267,5 @@
     <div id="toast-container"></div>
   </body>
 
-  <script src="app.js"></script>
+  <script type="module" src="js/pages/testimonialsApp.js"></script>
 </html>
